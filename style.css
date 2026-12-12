@@ -1,0 +1,460 @@
+/* PDF Page Cutter | Tools By JRN
+   Concept: a print-shop cutting mat. Grid paper, ruler edge, dashed cut lines,
+   sheets with a cut corner. Brand colors: #FA8112 (orange) on #FAF3E1 (paper). */
+
+:root{
+  --paper:#FAF3E1;
+  --sheet:#FFFBF0;
+  --orange:#FA8112;
+  --ink:#2B1D12;
+  --muted:#5E4C3A;
+  --cut:#A32A1E;
+  --tint:#FFE7C7;
+  --grid-1:#EFE4C6;
+  --grid-2:#E4D5AC;
+  --display:"Big Shoulders Display","Arial Narrow","Roboto Condensed",Impact,sans-serif;
+  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+
+*{box-sizing:border-box}
+[hidden],.hidden{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;
+  font:400 16px/1.5 var(--body);color:var(--ink);
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(var(--grid-2) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid-2) 1px,transparent 1px),
+    linear-gradient(var(--grid-1) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid-1) 1px,transparent 1px);
+  background-size:120px 120px,120px 120px,24px 24px,24px 24px;
+}
+body.noscroll{overflow:hidden}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+svg{display:block}
+
+/* ---------- Intro: the screen is cut in half ---------- */
+.boot{position:fixed;inset:0;z-index:100;overflow:hidden;animation:bootGone 0s linear 2.35s forwards}
+.boot .half{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;background:var(--orange)}
+.boot .l{left:0;animation:splitL .9s cubic-bezier(.7,0,.2,1) 1.4s forwards}
+.boot .r{right:0;animation:splitR .9s cubic-bezier(.7,0,.2,1) 1.4s forwards}
+.boot .inner{position:absolute;top:0;bottom:0;width:200%;display:grid;place-items:center}
+.boot .l .inner{left:0}
+.boot .r .inner{right:0}
+.lock{display:grid;justify-items:center;gap:6px;color:var(--ink);animation:lockIn .5s ease-out both}
+.lock b{font:900 clamp(44px,12vw,72px)/1 var(--display)}
+.lock span{font-weight:600;font-size:16px}
+.boot .cut{position:absolute;left:50%;top:0;bottom:0;width:0;z-index:2}
+.boot .cut::before{
+  content:"";position:absolute;left:-2px;width:4px;top:0;bottom:0;
+  background:repeating-linear-gradient(to bottom,var(--ink) 0 14px,transparent 14px 24px);
+  transform:scaleY(0);transform-origin:top;
+  animation:drawCut .7s cubic-bezier(.5,0,.3,1) .6s forwards,fadeOut .15s linear 1.35s forwards;
+}
+.boot .nib{
+  position:absolute;left:-11px;width:22px;height:30px;top:-30px;background:var(--ink);
+  clip-path:polygon(0 0,100% 0,50% 100%);
+  animation:bladeRide .7s cubic-bezier(.5,0,.3,1) .6s forwards,fadeOut .15s linear 1.35s forwards;
+}
+@keyframes lockIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes drawCut{to{transform:scaleY(1)}}
+@keyframes bladeRide{to{top:100%}}
+@keyframes fadeOut{to{opacity:0}}
+@keyframes splitL{to{transform:translateX(-101%)}}
+@keyframes splitR{to{transform:translateX(101%)}}
+@keyframes bootGone{to{visibility:hidden}}
+
+/* ---------- Header with ruler edge ---------- */
+.top{
+  position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px max(16px,calc((100% - 920px)/2));
+  background:var(--paper);border-bottom:2px solid var(--ink);margin-bottom:14px;
+}
+.top::after{
+  content:"";position:absolute;left:0;right:0;top:100%;height:14px;pointer-events:none;
+  background:
+    repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 50px) left top/100% 14px no-repeat,
+    repeating-linear-gradient(90deg,var(--ink) 0 1.5px,transparent 1.5px 10px) left top/100% 7px no-repeat;
+}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:800 25px/1 var(--display);letter-spacing:.01em}
+.toolname{font-weight:600;font-size:14px;color:var(--muted)}
+
+.wrap{max-width:920px;margin:0 auto;padding:26px 16px 24px}
+
+/* ---------- Home ---------- */
+.slice{
+  position:relative;margin:8px 0 18px;
+  font:900 clamp(54px,14vw,132px)/.9 var(--display);letter-spacing:-.005em;
+}
+.slice span{display:block;clip-path:polygon(0 0,100% 0,100% 50%,0 50%)}
+.slice::after{
+  content:attr(data-t);position:absolute;left:0;top:0;display:block;
+  transform:translateX(.07em);clip-path:polygon(0 50%,100% 50%,100% 100%,0 100%);
+}
+.slice i{
+  position:absolute;left:-1%;right:-1%;top:50%;height:4px;margin-top:-2px;z-index:1;
+  background:repeating-linear-gradient(90deg,var(--orange) 0 16px,transparent 16px 26px);
+}
+.lede{max-width:46ch;margin:0 0 30px;font-size:18px;line-height:1.55}
+
+.strips{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.strips li{position:relative}
+.strips li:has(.strip:focus-visible){outline:3px solid var(--ink);outline-offset:4px}
+.strip{
+  --tab:96px;
+  position:relative;display:flex;align-items:stretch;width:100%;min-height:104px;padding:0;
+  font:inherit;color:inherit;text-align:left;cursor:pointer;
+  background:var(--sheet);border:2px solid var(--ink);border-radius:0;
+  -webkit-mask:
+    radial-gradient(circle 9px at calc(var(--tab) + 2px) 0,#0000 97%,#000),
+    radial-gradient(circle 9px at calc(var(--tab) + 2px) 100%,#0000 97%,#000);
+  -webkit-mask-composite:source-in;
+  mask:
+    radial-gradient(circle 9px at calc(var(--tab) + 2px) 0,#0000 97%,#000),
+    radial-gradient(circle 9px at calc(var(--tab) + 2px) 100%,#0000 97%,#000);
+  mask-composite:intersect;
+  transition:background .15s;
+}
+.strip:focus-visible{outline:none}
+.strip::before{
+  content:"";position:absolute;left:calc(var(--tab) + 1px);top:16px;bottom:16px;
+  border-left:2px dashed var(--ink);
+}
+.strip:hover{background:var(--tint)}
+.strip .tab{flex:0 0 var(--tab);display:grid;place-items:center;background:var(--orange)}
+.strip .tab svg{width:52px;height:52px;color:var(--ink)}
+.strip .body{flex:1;min-width:0;display:grid;gap:4px;align-content:center;padding:16px 18px}
+.strip .body b{font:800 34px/1 var(--display)}
+.strip .body span{max-width:54ch;font-size:15px;color:var(--muted)}
+.strip .go{align-self:center;flex:0 0 24px;width:24px;height:24px;margin-right:16px;transition:transform .15s}
+.strip:hover .go{transform:translateX(5px)}
+.strip:active .tab{filter:brightness(.94)}
+.fine{max-width:56ch;margin:24px 0 0;font-size:15px;color:var(--muted)}
+
+/* ---------- Buttons and fields ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font:600 16px/1 var(--body);color:var(--ink);padding:12px 16px;cursor:pointer;
+  background:var(--sheet);border:2px solid var(--ink);border-radius:4px;
+  transition:transform .08s,box-shadow .08s,background .15s;
+}
+.btn:hover{background:var(--tint)}
+.btn.primary{background:var(--orange);box-shadow:3px 3px 0 var(--ink)}
+.btn.primary:hover{background:#FF8F26}
+.btn.primary:active{transform:translate(3px,3px);box-shadow:none}
+.btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.btn:disabled:active{transform:none}
+.btn .ic{width:18px;height:18px}
+.flip{transform:scaleX(-1)}
+input[type=text],select{
+  font:inherit;color:var(--ink);padding:10px 12px;min-width:0;
+  background:#fff;border:2px solid var(--ink);border-radius:4px;
+}
+.info{font-size:14px;color:var(--muted)}
+
+/* ---------- Work view ---------- */
+.back{margin-bottom:20px}
+.mode-title{display:flex;align-items:center;gap:12px;margin:0 0 6px}
+.mode-title h2{margin:0;font:900 clamp(40px,9vw,60px)/.95 var(--display)}
+.mode-title .mi{flex:0 0 auto;width:54px;height:54px;padding:8px;color:var(--ink);background:var(--orange);border:2px solid var(--ink)}
+.hint{max-width:56ch;margin:0 0 22px;color:var(--muted)}
+.stephead{display:flex;align-items:center;gap:10px;margin:28px 0 12px;font:800 26px/1 var(--display)}
+.stephead .num{display:grid;place-items:center;width:30px;height:30px;color:var(--paper);background:var(--ink);font:800 19px/1 var(--display)}
+.only-insert{display:none}
+#work[data-mode=insert] .only-insert{display:flex}
+
+/* Drop zone with crop marks */
+.drop{
+  position:relative;display:grid;place-items:center;min-height:170px;padding:30px 16px;
+  text-align:center;cursor:pointer;background:var(--sheet);border:2px dashed var(--ink);
+}
+.drop::before{
+  content:"";position:absolute;inset:-9px;pointer-events:none;transition:inset .2s;
+  background:
+    linear-gradient(var(--orange),var(--orange)) 0 0/24px 5px no-repeat,
+    linear-gradient(var(--orange),var(--orange)) 0 0/5px 24px no-repeat,
+    linear-gradient(var(--orange),var(--orange)) 100% 0/24px 5px no-repeat,
+    linear-gradient(var(--orange),var(--orange)) 100% 0/5px 24px no-repeat,
+    linear-gradient(var(--orange),var(--orange)) 0 100%/24px 5px no-repeat,
+    linear-gradient(var(--orange),var(--orange)) 0 100%/5px 24px no-repeat,
+    linear-gradient(var(--orange),var(--orange)) 100% 100%/24px 5px no-repeat,
+    linear-gradient(var(--orange),var(--orange)) 100% 100%/5px 24px no-repeat;
+}
+.drop.over{background:var(--tint)}
+.drop.over::before{inset:-14px}
+.drop .idle,.drop .busy{display:grid;justify-items:center;gap:6px}
+.drop b{font:800 28px/1 var(--display)}
+.drop .idle span{color:var(--muted)}
+.dz-ic{width:46px;height:46px;margin-bottom:4px;color:var(--ink)}
+.drop .busy{display:none}
+.drop.loading .busy{display:grid}
+.drop.loading .idle{display:none}
+.shuffle{position:relative;width:64px;height:48px;margin-bottom:6px}
+.shuffle i{
+  position:absolute;bottom:0;left:calc(var(--k) * 20px);width:24px;height:32px;
+  background:var(--sheet);border:2px solid var(--ink);
+  animation:hop .9s ease-in-out infinite;animation-delay:calc(var(--k) * .14s);
+}
+.shuffle i:nth-child(2){background:var(--orange)}
+@keyframes hop{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-14px) rotate(-7deg)}}
+
+/* File bar and tools */
+.filebar{display:grid;gap:12px;margin-top:10px;padding:14px;background:var(--sheet);border:2px solid var(--ink)}
+.filehead{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.fname{min-width:0;word-break:break-word}
+.chip{padding:2px 8px;font-size:14px;font-weight:700;background:var(--orange);border:2px solid var(--ink)}
+.filehead .btn{margin-left:auto}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.tools input{flex:1 1 180px}
+.tools select{flex:1 1 220px}
+
+/* Page sheets: a cut top-right corner */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:20px 16px;margin-top:20px}
+.pg{
+  --edge:var(--ink);
+  position:relative;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;
+  text-align:center;font-size:13px;font-weight:600;color:var(--muted);
+}
+.pg .sheet{
+  position:relative;display:grid;place-items:center;min-height:140px;padding:6px;
+  background:var(--sheet);box-shadow:inset 0 0 0 2px var(--edge);
+  clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%);
+  transition:background .15s;
+}
+.pg .sheet::after{
+  content:"";position:absolute;top:0;right:0;width:16px;height:16px;pointer-events:none;
+  background:linear-gradient(to bottom left,transparent 50%,var(--edge) 50% calc(50% + 2px),transparent calc(50% + 2px));
+}
+.pg canvas{display:block;max-width:100%;height:auto;opacity:0;transition:opacity .25s}
+.pg.ready canvas{opacity:1}
+.pg:not(.ready) .sheet::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(110deg,transparent 30%,rgba(250,129,18,.3) 50%,transparent 70%) 0 0/250% 100%;
+  animation:shimmer 1.2s linear infinite;
+}
+@keyframes shimmer{from{background-position:150% 0}to{background-position:-50% 0}}
+.pg small{display:block;margin-top:6px;font-size:13px}
+.pg:hover .sheet{background:var(--tint)}
+.pg.sel{--edge:var(--orange)}
+.pg.sel .sheet{background:var(--tint);box-shadow:inset 0 0 0 3px var(--orange)}
+.pg.sel::after{
+  content:"\2713";position:absolute;top:-6px;left:-6px;z-index:2;display:grid;place-items:center;
+  width:24px;height:24px;font:700 14px/1 system-ui,sans-serif;color:var(--ink);
+  background:var(--orange);border:2px solid var(--ink);
+}
+.pg.del.sel{--edge:var(--cut)}
+.pg.del.sel .sheet{background:#F6D9D3;box-shadow:inset 0 0 0 3px var(--cut)}
+.pg.del.sel .sheet::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(135deg,rgba(163,42,30,.2) 0 6px,transparent 6px 12px);
+}
+.pg.del.sel::after{content:"\2715";color:var(--paper);background:var(--cut)}
+.pg.pos::before,.pg.pos0::before{
+  content:"";position:absolute;top:-4px;bottom:22px;z-index:2;width:6px;
+  background:var(--orange);border:2px solid var(--ink);
+}
+.pg.pos::before{right:-11px}
+.pg.pos0::before{left:-11px}
+
+/* Bottom dock */
+.dock{
+  position:sticky;bottom:12px;z-index:5;margin-top:24px;padding:14px 16px;
+  display:grid;grid-template-columns:1fr auto;gap:12px 18px;align-items:center;
+  color:var(--paper);background:var(--ink);border-radius:4px;
+}
+.dock :focus-visible{outline-color:var(--orange)}
+.dock .sum{font-weight:500}
+.make{display:flex;align-items:stretch;gap:10px}
+.namefield{display:flex;align-items:center;min-width:0;color:var(--ink);background:var(--paper);border-radius:4px}
+.namefield:focus-within{outline:3px solid var(--orange);outline-offset:2px}
+.namefield input{flex:1;width:200px;min-width:0;border:0;background:transparent}
+.namefield input:focus-visible{outline:none}
+.namefield .ext{padding-right:12px;font-weight:600;color:var(--muted)}
+.dock .btn.primary{box-shadow:3px 3px 0 var(--paper)}
+.dock .btn.primary:active{box-shadow:none}
+
+/* ---------- Footer ---------- */
+.foot{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;
+  max-width:920px;margin:0 auto;padding:12px 16px 40px;font-size:14px;color:var(--muted);
+}
+.foot span{margin-right:auto}
+.foot a{color:var(--ink);font-weight:600}
+
+/* ---------- Reading bar and error toast ---------- */
+.readbar{position:fixed;left:0;right:0;top:0;z-index:110;height:5px;overflow:hidden;background:rgba(43,29,18,.12)}
+.readbar::before{
+  content:"";position:absolute;top:0;bottom:0;left:0;width:35%;background:var(--orange);
+  animation:slide 1s cubic-bezier(.5,0,.5,1) infinite;
+}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+.toast{
+  position:fixed;left:50%;top:14px;z-index:120;width:min(560px,calc(100% - 24px));
+  display:flex;align-items:flex-start;gap:12px;padding:12px 14px;
+  font-weight:600;color:var(--paper);background:var(--cut);border:2px solid var(--ink);
+  transform:translateX(-50%);animation:drop .25s ease-out;
+}
+.toast button{margin-left:auto;padding:0 2px;font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.toast :focus-visible{outline-color:var(--paper)}
+@keyframes drop{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* ---------- Working overlay ---------- */
+.press{
+  position:fixed;inset:0;z-index:90;display:none;place-items:center;padding:20px;
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(var(--grid-2) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid-2) 1px,transparent 1px),
+    linear-gradient(var(--grid-1) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid-1) 1px,transparent 1px);
+  background-size:120px 120px,120px 120px,24px 24px,24px 24px;
+}
+.press.show{display:grid;animation:wipe .45s cubic-bezier(.6,0,.2,1)}
+@keyframes wipe{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+.press:focus{outline:none}
+.press-inner{width:min(380px,100%);text-align:center}
+.press h2{margin:0;font:900 clamp(38px,10vw,50px)/1 var(--display)}
+.press p{min-height:1.5em;margin:6px 0 14px;color:var(--muted)}
+.ruler{position:relative;height:22px;background:var(--sheet);border:2px solid var(--ink)}
+.ruler i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--orange);transition:width .5s cubic-bezier(.3,.7,.3,1)}
+.ruler::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 12px) left bottom/100% 9px no-repeat;
+}
+.press-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
+
+/* Stage and sheets */
+.stage{position:relative;width:300px;height:220px;margin:0 auto 14px}
+.scene{display:none;position:absolute;inset:0}
+.stage[data-mode=cut] .s-cut,
+.stage[data-mode=extract] .s-extract,
+.stage[data-mode=add] .s-add{display:block}
+.stage.done .s-cut,.stage.done .s-extract,.stage.done .s-add{display:none}
+.stage.done .s-done{display:block}
+
+.sh{
+  --sheet:#FFFBF0;
+  position:absolute;width:84px;height:112px;padding:16px 12px;
+  background:
+    repeating-linear-gradient(to bottom,rgba(43,29,18,.22) 0 3px,transparent 3px 11px) content-box,
+    var(--sheet);
+  border:2px solid var(--ink);
+}
+.sh::after{
+  content:"";position:absolute;top:-2px;right:-2px;width:18px;height:18px;
+  background:
+    linear-gradient(to bottom left,transparent 50%,var(--ink) 50% calc(50% + 2px),transparent calc(50% + 2px)),
+    linear-gradient(to bottom left,var(--paper) 50%,transparent 50%);
+}
+.scene .sh{transform:translate(var(--x,0),var(--y,0))}
+
+/* Cut scene: a blade drops and the top sheet falls away in two halves */
+.s-cut .sh{left:108px;top:62px}
+.vh{position:absolute;top:62px;width:42px;height:112px;overflow:hidden}
+.vl{left:108px;animation:fallL 2.2s ease-in-out infinite}
+.vr{left:150px;animation:fallR 2.2s ease-in-out infinite}
+.vh .sh{left:0;top:0;transform:none}
+.vr .sh{left:-42px}
+.blade{
+  position:absolute;left:147px;top:-150px;width:6px;height:150px;
+  background:linear-gradient(90deg,#C3CACD,#6F7A80);
+  animation:bladeDrop 2.2s ease-in-out infinite;
+}
+.blade::before{
+  content:"";position:absolute;top:0;left:-9px;width:24px;height:32px;
+  background:var(--orange);border:2px solid var(--ink);
+}
+.cutmark{
+  position:absolute;left:148px;top:54px;width:4px;height:128px;opacity:0;
+  background:repeating-linear-gradient(to bottom,var(--orange) 0 8px,transparent 8px 14px);
+  animation:cutmark 2.2s ease-in-out infinite;
+}
+@keyframes bladeDrop{0%,10%{transform:translateY(0)}24%,32%{transform:translateY(190px)}50%,100%{transform:translateY(0)}}
+@keyframes fallL{
+  0%,26%{transform:none;opacity:1}
+  56%,88%{transform:translate(-34px,92px) rotate(-16deg);opacity:0}
+  89%{transform:none;opacity:0}
+  100%{transform:none;opacity:1}
+}
+@keyframes fallR{
+  0%,26%{transform:none;opacity:1}
+  56%,88%{transform:translate(34px,92px) rotate(16deg);opacity:0}
+  89%{transform:none;opacity:0}
+  100%{transform:none;opacity:1}
+}
+@keyframes cutmark{0%,22%{opacity:0}26%{opacity:1}56%,100%{opacity:0}}
+
+/* Extract scene: picked sheets lift out and land in a new stack */
+.s-extract .sh{left:36px;top:62px}
+.dest{position:absolute;left:172px;top:56px;width:98px;height:124px;border:2px dashed var(--ink)}
+.fly{
+  --sheet:#FFE0BA;opacity:0;
+  animation:fly 2.8s ease-in-out infinite;animation-delay:calc(var(--n) * .55s);
+}
+@keyframes fly{
+  0%{transform:translate(0,0) rotate(0);opacity:0}
+  6%{opacity:1}
+  22%{transform:translate(0,-30px) rotate(-5deg)}
+  62%{transform:translate(142px,-30px) rotate(4deg)}
+  78%,92%{transform:translate(calc(142px + var(--n) * 3px),calc(var(--n) * -4px)) rotate(0);opacity:1}
+  100%{transform:translate(calc(142px + var(--n) * 3px),calc(var(--n) * -4px)) rotate(0);opacity:0}
+}
+
+/* Add scene: sheets lift, a new sheet slides in between, then they settle */
+.s-add .sh{left:108px;top:78px}
+.lift{animation:lift 2.6s ease-in-out infinite}
+.ins{--sheet:#FFE0BA;animation:slideIn 2.6s ease-in-out infinite}
+.ins::before{
+  content:"+";position:absolute;inset:0;display:grid;place-items:center;
+  font:800 48px/1 var(--display);color:var(--ink);
+}
+@keyframes lift{
+  0%,14%{transform:translate(var(--x),var(--y))}
+  30%,58%{transform:translate(var(--x),calc(var(--y) - 44px))}
+  76%,100%{transform:translate(var(--x),var(--y))}
+}
+@keyframes slideIn{
+  0%{transform:translate(calc(var(--x) + 170px),var(--y));opacity:0}
+  14%{transform:translate(calc(var(--x) + 170px),var(--y));opacity:1}
+  40%,92%{transform:translate(var(--x),var(--y));opacity:1}
+  100%{transform:translate(var(--x),var(--y));opacity:0}
+}
+
+/* Done scene: a stamp lands on the new sheet */
+.sh.big{left:90px;top:30px;width:120px;height:156px;padding:22px 16px}
+.stamp{position:absolute;left:114px;top:104px;width:76px;height:76px;transform:rotate(-8deg);animation:stampIn .5s cubic-bezier(.2,1.3,.4,1) both}
+.stamp .tick{stroke-dasharray:60;stroke-dashoffset:60;animation:draw .4s ease-out .3s forwards}
+@keyframes stampIn{
+  0%{transform:scale(1.8) rotate(-18deg);opacity:0}
+  60%{opacity:1}
+  100%{transform:scale(1) rotate(-8deg);opacity:1}
+}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* ---------- Small screens ---------- */
+@media (max-width:700px){
+  .strip{--tab:72px;min-height:96px}
+  .strip .tab svg{width:40px;height:40px}
+  .strip .body{padding:12px 14px}
+  .strip .body b{font-size:28px}
+  .strip .go{margin-right:12px}
+  .dock{grid-template-columns:1fr}
+  .make{flex-wrap:wrap}
+  .namefield{flex:1 1 180px}
+  .make .btn{flex:1 1 auto}
+}
+@media (max-width:340px){
+  .stage{transform:scale(.88);transform-origin:top center;margin-bottom:0}
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion:reduce){
+  .boot{display:none}
+  .press.show{animation:none}
+  .scene *,.shuffle i,.readbar::before,.toast,.stamp,.stamp .tick,.pg:not(.ready) .sheet::before{animation:none!important}
+  .fly{opacity:0}
+  .stamp .tick{stroke-dashoffset:0}
+  .vh,.blade,.cutmark{animation:none!important}
+  .ruler i,.drop::before,.pg canvas{transition:none}
+}
