@@ -3,83 +3,115 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PDF Page Tool | Tools By JRN</title>
-<style>
-:root{--accent:#FA8112;--bg:#FAF3E1;--ink:#222;--card:#fff;--line:#eadfc4;--soft:#fff3e3}
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-.wrap{max-width:960px;margin:0 auto;padding:20px 16px 70px}
-h1{margin:0 0 4px;font-size:26px}h1 span{color:var(--accent)}
-h2{margin:8px 0 4px;font-size:22px}h3{margin:20px 0 8px;font-size:17px}
-.sub{margin:0 0 18px;color:#666}
-.hidden{display:none!important}
-.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
-.choice{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:20px;cursor:pointer;text-align:left;font:inherit;color:inherit}
-.choice:hover{border-color:var(--accent);background:var(--soft)}
-.choice .ic{font-size:30px}
-.choice b{display:block;font-size:18px;margin:6px 0 4px}
-.choice span{color:#666;font-size:14px}
-.drop{border:2px dashed var(--accent);background:var(--card);border-radius:14px;padding:30px 16px;text-align:center;cursor:pointer}
-.drop.over{background:var(--soft)}.drop b{color:var(--accent)}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.row+.row{margin-top:12px}
-button{font:inherit;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--accent);color:#fff;font-weight:600}
-button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
-button:disabled{opacity:.45;cursor:not-allowed}
-input[type=text],select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;flex:1;min-width:150px;background:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:12px;margin-top:14px}
-.pg{border:2px solid var(--line);border-radius:10px;background:#fff;padding:6px;cursor:pointer;text-align:center;position:relative;user-select:none;min-height:130px}
-.pg canvas{max-width:100%;height:auto;display:block;margin:0 auto}
-.pg small{display:block;margin-top:4px;font-size:12px;color:#555}
-.pg.sel{border-color:var(--accent);background:var(--soft)}
-.pg.sel::after{content:"✓";position:absolute;top:4px;right:6px;background:var(--accent);color:#fff;border-radius:50%;width:20px;height:20px;font-size:13px;line-height:20px}
-.pg.del.sel{border-color:#c0392b;background:#fdecea}
-.pg.del.sel::after{content:"✕";background:#c0392b}
-.pg.pos{box-shadow:6px 0 0 -1px var(--accent);margin-right:6px}
-.info{font-size:14px;color:#555}
-.err{color:#c0392b;margin-top:12px;font-size:14px;font-weight:600}
-.ok{color:#1e8449;font-weight:600}
-.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:12px}
-.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
-</style>
+<title>PDF Page Cutter | Tools By JRN</title>
+<meta name="description" content="Extract, delete or add pages in a PDF. Runs in your browser, nothing is uploaded. Part of Tools By JRN.">
+<meta name="theme-color" content="#FA8112">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="wrap">
-  <h1>PDF Page <span>Tool</span></h1>
+
+<!-- Icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="ic-extract" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="17" cy="47" r="8" fill="#FFFBF0"/><circle cx="47" cy="47" r="8" fill="#FFFBF0"/>
+      <path d="M22 40 46 10M42 40 18 10"/>
+    </symbol>
+    <symbol id="ic-delete" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 8h22l12 12v36H16z" fill="#FFFBF0"/><path d="M38 8v12h12"/><path d="M25 32l16 16M41 32 25 48"/>
+    </symbol>
+    <symbol id="ic-insert" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 8h22l12 12v36H16z" fill="#FFFBF0"/><path d="M38 8v12h12"/><path d="M33 30v18M24 39h18"/>
+    </symbol>
+    <symbol id="ic-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 5l7 7-7 7"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- Intro: the screen is cut in half along a dashed line, then slides apart -->
+<div class="boot" id="boot" aria-hidden="true">
+  <div class="half l"><div class="inner"><div class="lock"><img src="favicon.svg" alt="" width="84" height="84"><b>Tools By JRN</b><span>PDF Page Cutter</span></div></div></div>
+  <div class="half r"><div class="inner"><div class="lock"><img src="favicon.svg" alt="" width="84" height="84"><b>Tools By JRN</b><span>PDF Page Cutter</span></div></div></div>
+  <div class="cut"><i class="nib"></i></div>
+</div>
+
+<header class="top">
+  <a class="brand" href="https://toolbyjrn.vercel.app" aria-label="Tools By JRN home">
+    <img src="favicon.svg" alt="" width="34" height="34"><span>Tools By JRN</span>
+  </a>
+  <span class="toolname">PDF Page Cutter</span>
+</header>
+
+<main class="wrap" id="main">
 
   <!-- HOME -->
-  <div id="home">
-    <p class="sub">What do you want to do?</p>
-    <div class="choices">
-      <button class="choice" data-mode="extract"><div class="ic">✂️</div><b>Extract pages</b><span>Keep only the pages you pick and save them as a new PDF.</span></button>
-      <button class="choice" data-mode="delete"><div class="ic">🗑️</div><b>Delete pages</b><span>Remove the pages you don't want and keep the rest.</span></button>
-      <button class="choice" data-mode="insert"><div class="ic">➕</div><b>Add pages</b><span>Insert pages from another PDF at the exact spot you choose.</span></button>
-    </div>
-    <p class="info" style="margin-top:18px">Everything runs in your browser. Your files are never uploaded. Your original file is never changed; you always get a new file.</p>
-  </div>
+  <section id="home">
+    <h1 class="slice" data-t="Trim your PDF" aria-label="Trim your PDF"><span>Trim your PDF</span><i></i></h1>
+    <p class="lede">Pick the pages you want. You get a new PDF back, and your original is never changed.</p>
+
+    <ul class="strips">
+      <li><button class="strip" type="button" data-mode="extract">
+        <span class="tab"><svg><use href="#ic-extract"/></svg></span>
+        <span class="body"><b>Extract pages</b><span>Keep only the pages you pick and save them as a new PDF.</span></span>
+        <svg class="go"><use href="#ic-chevron"/></svg>
+      </button></li>
+      <li><button class="strip" type="button" data-mode="delete">
+        <span class="tab"><svg><use href="#ic-delete"/></svg></span>
+        <span class="body"><b>Delete pages</b><span>Remove the pages you don't want and keep the rest.</span></span>
+        <svg class="go"><use href="#ic-chevron"/></svg>
+      </button></li>
+      <li><button class="strip" type="button" data-mode="insert">
+        <span class="tab"><svg><use href="#ic-insert"/></svg></span>
+        <span class="body"><b>Add pages</b><span>Insert pages from another PDF at the exact spot you choose.</span></span>
+        <svg class="go"><use href="#ic-chevron"/></svg>
+      </button></li>
+    </ul>
+
+    <p class="fine">Everything runs in your browser. Your files are never uploaded.</p>
+  </section>
 
   <!-- WORK -->
-  <div id="work" class="hidden">
-    <button class="ghost" id="back">← Back</button>
-    <h2 id="title"></h2>
-    <p class="sub" id="hint"></p>
+  <section id="work" class="hidden" data-mode="">
+    <button class="btn back" id="back" type="button"><svg class="ic flip"><use href="#ic-chevron"/></svg>Back</button>
+    <div class="mode-title">
+      <svg class="mi"><use id="titleIcon" href="#ic-extract"/></svg>
+      <h2 id="title"></h2>
+    </div>
+    <p class="hint" id="hint"></p>
 
-    <div id="baseDrop" class="drop"><b>Tap to choose a PDF</b><br>or drop it here
-      <input id="baseFile" type="file" accept="application/pdf,.pdf" hidden></div>
+    <h3 class="stephead only-insert"><span class="num">1</span>Main PDF</h3>
+    <div id="baseDrop" class="drop" role="button" tabindex="0">
+      <div class="idle">
+        <svg class="dz-ic"><use href="#ic-extract"/></svg>
+        <b>Choose a PDF</b>
+        <span>or drop it here</span>
+      </div>
+      <div class="busy">
+        <div class="shuffle"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i></div>
+        <b>Reading PDF</b>
+      </div>
+    </div>
+    <input id="baseFile" type="file" accept="application/pdf,.pdf" hidden>
 
     <div id="baseUI" class="hidden">
-      <div class="panel">
-        <div class="row"><strong id="bName"></strong><span class="info" id="bCount"></span>
-          <button class="ghost" id="changeBase" style="margin-left:auto">Change file</button></div>
-        <div class="row" id="selTools">
-          <input id="range" type="text" placeholder="Pages e.g. 1-3, 5, 8-10" inputmode="text">
-          <button class="ghost" id="applyRange">Select</button>
-          <button class="ghost" id="all">All</button>
-          <button class="ghost" id="none">Clear</button>
+      <div class="filebar">
+        <div class="filehead">
+          <strong class="fname" id="bName"></strong><span class="chip" id="bCount"></span>
+          <button class="btn" id="changeBase" type="button">Change file</button>
         </div>
-        <div class="row hidden" id="posRow">
-          <label for="pos"><b>Insert position:</b></label>
+        <div class="tools" id="selTools">
+          <input id="range" type="text" placeholder="Pages e.g. 1-3, 5, 8-10" inputmode="text" aria-label="Pages to select">
+          <button class="btn" id="applyRange" type="button">Select</button>
+          <button class="btn" id="all" type="button">All</button>
+          <button class="btn" id="none" type="button">Clear</button>
+        </div>
+        <div class="tools hidden" id="posRow">
+          <label for="pos"><b>Insert position</b></label>
           <select id="pos"></select>
         </div>
         <div class="info" id="baseHelp"></div>
@@ -88,306 +120,115 @@ input[type=text],select{font:inherit;padding:10px 12px;border:1px solid var(--li
     </div>
 
     <div id="insBlock" class="hidden">
-      <h3>Step 2: PDF to add pages from</h3>
-      <div id="insDrop" class="drop"><b>Tap to choose the PDF to add</b><br>or drop it here
-        <input id="insFile" type="file" accept="application/pdf,.pdf" hidden></div>
+      <h3 class="stephead"><span class="num">2</span>PDF to add pages from</h3>
+      <div id="insDrop" class="drop" role="button" tabindex="0">
+        <div class="idle">
+          <svg class="dz-ic"><use href="#ic-insert"/></svg>
+          <b>Choose the PDF to add</b>
+          <span>or drop it here</span>
+        </div>
+        <div class="busy">
+          <div class="shuffle"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i></div>
+          <b>Reading PDF</b>
+        </div>
+      </div>
+      <input id="insFile" type="file" accept="application/pdf,.pdf" hidden>
       <div id="insUI" class="hidden">
-        <div class="panel">
-          <div class="row"><strong id="iName"></strong><span class="info" id="iCount"></span>
-            <button class="ghost" id="changeIns" style="margin-left:auto">Change file</button></div>
-          <div class="row">
-            <input id="insRange" type="text" placeholder="Pages to add e.g. 1-3, 5 (all selected by default)">
-            <button class="ghost" id="insApply">Select</button>
-            <button class="ghost" id="insAll">All</button>
-            <button class="ghost" id="insNone">Clear</button>
+        <div class="filebar">
+          <div class="filehead">
+            <strong class="fname" id="iName"></strong><span class="chip" id="iCount"></span>
+            <button class="btn" id="changeIns" type="button">Change file</button>
+          </div>
+          <div class="tools">
+            <input id="insRange" type="text" placeholder="Pages to add e.g. 1-3, 5 (all selected by default)" aria-label="Pages to add">
+            <button class="btn" id="insApply" type="button">Select</button>
+            <button class="btn" id="insAll" type="button">All</button>
+            <button class="btn" id="insNone" type="button">Clear</button>
           </div>
         </div>
         <div id="insGrid" class="grid"></div>
       </div>
     </div>
 
-    <div id="outPanel" class="panel hidden">
-      <div class="info" id="summary"></div>
-      <div class="row">
-        <input id="outname" type="text" placeholder="Output file name">
-        <button id="go" disabled>Create &amp; download PDF</button>
+    <div id="dock" class="dock hidden">
+      <div class="sum" id="summary" aria-live="polite"></div>
+      <div class="make">
+        <label class="namefield"><input id="outname" type="text" placeholder="File name" aria-label="Output file name"><span class="ext">.pdf</span></label>
+        <button class="btn primary" id="go" type="button" disabled>Create PDF</button>
       </div>
-      <div class="bar hidden" id="bar"><i id="barFill"></i></div>
-      <div id="status" class="info" style="margin-top:8px"></div>
     </div>
-    <div id="err" class="err"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <img src="favicon.svg" alt="" width="26" height="26">
+  <span>Made by Jony Roy</span>
+  <a href="https://toolbyjrn.vercel.app">All tools</a>
+  <a href="https://github.com/jony99jrn">GitHub</a>
+</footer>
+
+<!-- Reading bar -->
+<div class="readbar" id="readbar" hidden></div>
+
+<!-- Error toast -->
+<div class="toast" id="err" role="alert" hidden>
+  <span id="errText"></span>
+  <button type="button" id="errClose" aria-label="Dismiss message">&#10005;</button>
+</div>
+
+<!-- Working overlay: cut, extract and add animations -->
+<div class="press" id="press" role="dialog" aria-modal="true" aria-labelledby="pressTitle" tabindex="-1">
+  <div class="press-inner">
+    <div class="stage" id="stage" data-mode="cut">
+
+      <div class="scene s-cut">
+        <div class="sh" style="--x:-6px;--y:6px"></div>
+        <div class="sh" style="--x:-3px;--y:3px"></div>
+        <div class="vh vl"><div class="sh"></div></div>
+        <div class="vh vr"><div class="sh"></div></div>
+        <i class="cutmark"></i>
+        <i class="blade"></i>
+      </div>
+
+      <div class="scene s-extract">
+        <div class="sh" style="--x:-6px;--y:6px"></div>
+        <div class="sh" style="--x:-3px;--y:3px"></div>
+        <div class="sh"></div>
+        <div class="dest"></div>
+        <div class="sh fly" style="--n:0"></div>
+        <div class="sh fly" style="--n:1"></div>
+        <div class="sh fly" style="--n:2"></div>
+      </div>
+
+      <div class="scene s-add">
+        <div class="sh" style="--x:-12px;--y:12px"></div>
+        <div class="sh" style="--x:-9px;--y:9px"></div>
+        <div class="sh ins" style="--x:-6px;--y:6px"></div>
+        <div class="sh lift" style="--x:-3px;--y:3px"></div>
+        <div class="sh lift" style="--x:0px;--y:0px"></div>
+      </div>
+
+      <div class="scene s-done">
+        <div class="sh big"></div>
+        <svg class="stamp" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="3" y="3" width="58" height="58" fill="#FA8112" stroke="#2B1D12" stroke-width="4"/>
+          <path class="tick" d="M17 33l10 10 20-22" fill="none" stroke="#2B1D12" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <h2 id="pressTitle">Working</h2>
+    <p id="pressSub" aria-live="polite"></p>
+    <div class="ruler"><i id="pressFill"></i></div>
+    <div class="press-actions" id="pressActions" hidden>
+      <button class="btn primary" id="again" type="button">Download again</button>
+      <button class="btn" id="closePress" type="button">Close</button>
+    </div>
   </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script>
-pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-const $=id=>document.getElementById(id);
-const MODES={
-  extract:{title:'✂️ Extract pages',hint:'Pick the pages you want to keep. They are saved as a new PDF.',suffix:'extracted'},
-  delete:{title:'🗑️ Delete pages',hint:'Pick the pages you want to remove. All other pages are kept.',suffix:'edited'},
-  insert:{title:'➕ Add pages',hint:'Step 1: choose your main PDF and the position. Step 2: choose the PDF to add pages from.',suffix:'with-added-pages'}
-};
-let S;
-function resetState(){S={mode:null,base:null,ins:null,sel:new Set(),insSel:new Set(),pos:0,busy:false,baseGrid:null,insGrid:null}}
-resetState();
-
-/* ---------- helpers ---------- */
-function showErr(m){$('err').textContent=m||''}
-function setStatus(m){$('status').textContent=m||''}
-function plural(n,w){return n+' '+w+(n===1?'':'s')}
-function safeName(n,fallback){
-  n=(n||'').trim().replace(/\.pdf$/i,'').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').slice(0,120);
-  return (n||fallback)+'.pdf';
-}
-function parseRange(txt,total){
-  const out=new Set();
-  for(const part of txt.split(',')){
-    const p=part.trim();if(!p)continue;
-    const m=p.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
-    if(!m)throw new Error('Invalid range: "'+p+'". Use numbers like 1-3, 5, 8-10.');
-    let a=+m[1],b=m[2]?+m[2]:a;if(a>b)[a,b]=[b,a];
-    if(a<1||b>total)throw new Error('Pages must be between 1 and '+total+' (you typed "'+p+'").');
-    for(let i=a;i<=b;i++)out.add(i);
-  }
-  return out;
-}
-
-/* Read + validate a PDF with BOTH engines so problems show up before processing */
-async function readPdf(file){
-  if(!file)throw new Error('No file chosen.');
-  if(file.type!=='application/pdf'&&!/\.pdf$/i.test(file.name))throw new Error('Please choose a PDF file.');
-  if(file.size===0)throw new Error('This file is empty.');
-  const bytes=new Uint8Array(await file.arrayBuffer());
-  let viewer;
-  try{viewer=await pdfjsLib.getDocument({data:bytes.slice()}).promise}
-  catch(e){
-    if(e&&e.name==='PasswordException')throw new Error('This PDF is password protected. Remove the password first, then try again.');
-    throw new Error('Could not read this PDF. The file may be damaged.');
-  }
-  let doc;
-  try{doc=await PDFLib.PDFDocument.load(bytes)}
-  catch(e){
-    if(e&&/encrypt/i.test(e.name+e.message))throw new Error('This PDF has protection/encryption that prevents safe editing. Remove the protection first, so your pages are not damaged.');
-    throw new Error('This PDF could not be processed safely, so it was not opened. (It may be damaged.)');
-  }
-  if(doc.getPageCount()!==viewer.numPages)throw new Error('This PDF looks inconsistent (page count mismatch). Not safe to edit.');
-  return {name:file.name,bytes,viewer,doc,total:doc.getPageCount()};
-}
-
-/* Thumbnail grid with lazy rendering */
-function buildGrid(el,pdf,total,isSel,onClick,extraCls){
-  el.innerHTML='';
-  let queue=Promise.resolve();
-  const cards=[];
-  const io=new IntersectionObserver(entries=>{
-    for(const en of entries){
-      if(!en.isIntersecting)continue;
-      const card=en.target;io.unobserve(card);
-      const n=+card.dataset.p;
-      queue=queue.then(async()=>{
-        try{
-          const page=await pdf.getPage(n);
-          const vp=page.getViewport({scale:0.35});
-          const c=card.querySelector('canvas');
-          c.width=vp.width;c.height=vp.height;
-          await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
-        }catch(e){}
-      });
-    }
-  },{rootMargin:'300px'});
-  for(let i=1;i<=total;i++){
-    const d=document.createElement('div');d.className='pg '+(extraCls||'');d.dataset.p=i;
-    d.innerHTML='<canvas></canvas><small>Page '+i+'</small>';
-    d.onclick=()=>onClick(i);
-    el.appendChild(d);cards.push(d);io.observe(d);
-  }
-  return {refresh(extra){cards.forEach((d,i)=>{d.classList.toggle('sel',isSel(i+1));if(extra)extra(d,i+1)})}};
-}
-
-/* ---------- navigation ---------- */
-document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>startMode(b.dataset.mode));
-$('back').onclick=()=>{
-  if(S.busy)return;
-  resetState();showErr('');setStatus('');
-  $('work').classList.add('hidden');$('home').classList.remove('hidden');
-  ['baseUI','insBlock','insUI','outPanel'].forEach(i=>$(i).classList.add('hidden'));
-  $('baseDrop').classList.remove('hidden');$('insDrop').classList.remove('hidden');
-  $('baseFile').value='';$('insFile').value='';
-};
-function startMode(m){
-  resetState();S.mode=m;showErr('');
-  $('home').classList.add('hidden');$('work').classList.remove('hidden');
-  $('title').textContent=MODES[m].title;$('hint').textContent=MODES[m].hint;
-  $('selTools').classList.toggle('hidden',m==='insert');
-  $('posRow').classList.toggle('hidden',m!=='insert');
-}
-
-/* ---------- drop zones ---------- */
-function wireDrop(zone,input,handler){
-  zone.onclick=()=>input.click();
-  input.onchange=e=>{const f=e.target.files[0];input.value='';f&&handler(f)};
-  ['dragover','dragenter'].forEach(ev=>zone.addEventListener(ev,e=>{e.preventDefault();zone.classList.add('over')}));
-  ['dragleave','drop'].forEach(ev=>zone.addEventListener(ev,e=>{e.preventDefault();zone.classList.remove('over')}));
-  zone.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];f&&handler(f)});
-}
-wireDrop($('baseDrop'),$('baseFile'),loadBase);
-wireDrop($('insDrop'),$('insFile'),loadIns);
-$('changeBase').onclick=()=>$('baseFile').click();
-$('changeIns').onclick=()=>$('insFile').click();
-$('baseFile').onchange=e=>{const f=e.target.files[0];e.target.value='';f&&loadBase(f)};
-$('insFile').onchange=e=>{const f=e.target.files[0];e.target.value='';f&&loadIns(f)};
-
-async function loadBase(file){
-  showErr('');setStatus('Reading PDF...');
-  try{
-    const b=await readPdf(file);
-    S.base=b;S.sel=new Set();S.pos=b.total;
-    $('bName').textContent=b.name;$('bCount').textContent=plural(b.total,'page');
-    $('baseDrop').classList.add('hidden');$('baseUI').classList.remove('hidden');
-    $('outPanel').classList.remove('hidden');
-    $('outname').value=safeName(b.name.replace(/\.pdf$/i,'')+'-'+MODES[S.mode].suffix).replace(/\.pdf$/,'');
-    if(S.mode==='insert'){
-      $('insBlock').classList.remove('hidden');
-      const sel=$('pos');sel.innerHTML='';
-      const o0=new Option('At the very start (before page 1)',0);sel.add(o0);
-      for(let i=1;i<b.total;i++)sel.add(new Option('After page '+i,i));
-      sel.add(new Option('At the very end (after page '+b.total+')',b.total));
-      sel.value=String(S.pos);
-      $('baseHelp').textContent='Tip: tap a page below to insert right after it. The orange edge shows the insert position.';
-    }else{
-      $('baseHelp').textContent=S.mode==='delete'?'Tap pages to mark them for removal.':'Tap pages to keep.';
-    }
-    S.baseGrid=buildGrid($('baseGrid'),b.viewer,b.total,
-      i=>S.mode!=='insert'&&S.sel.has(i),
-      i=>{
-        if(S.mode==='insert'){S.pos=i;$('pos').value=String(i)}
-        else{S.sel.has(i)?S.sel.delete(i):S.sel.add(i)}
-        refresh();
-      },S.mode==='delete'?'del':'');
-    setStatus('');refresh();
-  }catch(e){setStatus('');showErr(e.message)}
-}
-async function loadIns(file){
-  showErr('');setStatus('Reading PDF...');
-  try{
-    const b=await readPdf(file);
-    S.ins=b;S.insSel=new Set(Array.from({length:b.total},(_,i)=>i+1));
-    $('iName').textContent=b.name;$('iCount').textContent=plural(b.total,'page');
-    $('insDrop').classList.add('hidden');$('insUI').classList.remove('hidden');
-    S.insGrid=buildGrid($('insGrid'),b.viewer,b.total,i=>S.insSel.has(i),
-      i=>{S.insSel.has(i)?S.insSel.delete(i):S.insSel.add(i);refresh()});
-    setStatus('');refresh();
-  }catch(e){setStatus('');showErr(e.message)}
-}
-
-/* ---------- selection controls ---------- */
-function rangeInto(inputEl,total,target){
-  showErr('');
-  const t=inputEl.value.trim();if(!t)return;
-  try{const s=parseRange(t,total);target.clear();s.forEach(v=>target.add(v));refresh()}
-  catch(e){showErr(e.message)}
-}
-$('applyRange').onclick=()=>S.base&&rangeInto($('range'),S.base.total,S.sel);
-$('range').addEventListener('keydown',e=>e.key==='Enter'&&S.base&&rangeInto($('range'),S.base.total,S.sel));
-$('all').onclick=()=>{if(!S.base)return;S.sel=new Set(Array.from({length:S.base.total},(_,i)=>i+1));refresh()};
-$('none').onclick=()=>{S.sel.clear();refresh()};
-$('insApply').onclick=()=>S.ins&&rangeInto($('insRange'),S.ins.total,S.insSel);
-$('insRange').addEventListener('keydown',e=>e.key==='Enter'&&S.ins&&rangeInto($('insRange'),S.ins.total,S.insSel));
-$('insAll').onclick=()=>{if(!S.ins)return;S.insSel=new Set(Array.from({length:S.ins.total},(_,i)=>i+1));refresh()};
-$('insNone').onclick=()=>{S.insSel.clear();refresh()};
-$('pos').onchange=e=>{S.pos=+e.target.value;refresh()};
-
-/* ---------- plan: the list of pages that make up the new PDF ---------- */
-function buildPlan(){
-  const plan=[];
-  const b=S.base;if(!b)return plan;
-  if(S.mode==='extract'){
-    [...S.sel].sort((x,y)=>x-y).forEach(i=>plan.push({src:'base',i:i-1}));
-  }else if(S.mode==='delete'){
-    for(let i=1;i<=b.total;i++)if(!S.sel.has(i))plan.push({src:'base',i:i-1});
-  }else{
-    for(let i=0;i<S.pos;i++)plan.push({src:'base',i});
-    if(S.ins)[...S.insSel].sort((x,y)=>x-y).forEach(i=>plan.push({src:'ins',i:i-1}));
-    for(let i=S.pos;i<b.total;i++)plan.push({src:'base',i});
-  }
-  return plan;
-}
-
-function refresh(){
-  if(!S.base)return;
-  S.baseGrid&&S.baseGrid.refresh((d,i)=>d.classList.toggle('pos',S.mode==='insert'&&i===S.pos));
-  S.insGrid&&S.insGrid.refresh();
-  const plan=buildPlan(),b=S.base;
-  let msg='',ok=false;
-  if(S.mode==='extract'){
-    ok=S.sel.size>=1;
-    msg=ok?'Selected '+plural(S.sel.size,'page')+'. New PDF will have '+plural(plan.length,'page')+'.':'Select at least one page to keep.';
-  }else if(S.mode==='delete'){
-    if(S.sel.size===0)msg='Select the pages you want to delete.';
-    else if(S.sel.size>=b.total)msg='You selected every page. At least one page must remain.';
-    else{ok=true;msg='Deleting '+plural(S.sel.size,'page')+'. New PDF will have '+plural(plan.length,'page')+'.'}
-  }else{
-    const where=S.pos===0?'at the very start':S.pos===b.total?'at the very end':'after page '+S.pos;
-    if(!S.ins)msg='Now choose the PDF to add pages from (Step 2).';
-    else if(S.insSel.size===0)msg='Select at least one page to add.';
-    else{ok=true;msg='Adding '+plural(S.insSel.size,'page')+' '+where+'. New PDF will have '+plural(plan.length,'page')+'.'}
-  }
-  $('summary').textContent=msg;
-  $('go').disabled=!ok||S.busy;
-}
-
-/* ---------- create the PDF ---------- */
-$('go').onclick=async()=>{
-  if(S.busy)return;
-  const plan=buildPlan();
-  if(!plan.length)return;
-  S.busy=true;$('go').disabled=true;showErr('');
-  $('bar').classList.remove('hidden');
-  const prog=p=>{$('barFill').style.width=Math.round(p*100)+'%'};
-  const tick=()=>new Promise(r=>setTimeout(r,15));
-  try{
-    prog(.05);setStatus('Preparing pages...');await tick();
-    const out=await PDFLib.PDFDocument.create();
-    const baseIdx=plan.filter(p=>p.src==='base').map(p=>p.i);
-    const insIdx=plan.filter(p=>p.src==='ins').map(p=>p.i);
-    // one copy call per source document keeps shared fonts/images from being duplicated
-    const baseCopies=baseIdx.length?await out.copyPages(S.base.doc,baseIdx):[];
-    prog(.4);await tick();
-    const insCopies=insIdx.length?await out.copyPages(S.ins.doc,insIdx):[];
-    const mapB=new Map(baseIdx.map((v,k)=>[v,baseCopies[k]]));
-    const mapI=new Map(insIdx.map((v,k)=>[v,insCopies[k]]));
-    prog(.6);setStatus('Building PDF...');await tick();
-    for(const p of plan)out.addPage((p.src==='base'?mapB:mapI).get(p.i));
-    try{const t=S.base.doc.getTitle();if(t)out.setTitle(t);const a=S.base.doc.getAuthor();if(a)out.setAuthor(a)}catch(e){}
-    const saved=await out.save();
-    prog(.8);setStatus('Checking the result...');await tick();
-
-    // integrity check: reopen the result with both engines and verify page count
-    const check=await PDFLib.PDFDocument.load(saved);
-    if(check.getPageCount()!==plan.length)throw new Error('Check failed: wrong page count. Nothing was downloaded.');
-    const v=await pdfjsLib.getDocument({data:saved.slice()}).promise;
-    if(v.numPages!==plan.length)throw new Error('Check failed: result could not be verified. Nothing was downloaded.');
-    // render the first page to be sure the content is readable
-    const pg=await v.getPage(1);const vp=pg.getViewport({scale:0.2});
-    const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
-    await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
-    v.destroy();
-
-    prog(1);
-    const blob=new Blob([saved],{type:'application/pdf'});
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-    a.download=safeName($('outname').value,'output');
-    document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(a.href),10000);
-    setStatus('');$('status').innerHTML='<span class="ok">Done. '+plural(plan.length,'page')+', '+(saved.length/1048576).toFixed(2)+' MB, verified.</span>';
-  }catch(e){
-    setStatus('');showErr(e&&e.message?e.message:'Something went wrong. Nothing was downloaded.');
-  }finally{
-    S.busy=false;setTimeout(()=>$('bar').classList.add('hidden'),800);refresh();
-  }
-};
-</script>
+<script src="script.js"></script>
 </body>
 </html>
